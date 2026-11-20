@@ -1,0 +1,285 @@
+/* Seguros Unimed Corporate Visual Identity — AI Enumerator */
+:root{
+  --bg:#f4f7fb;
+  --bg2:#ebf1f8;
+  --panel:#ffffff;
+  --panel2:#f8fafd;
+  --ice:#e8f0fa;
+  --ice-hover:#dce8f7;
+  --line:#d5e1ef;
+  --line-strong:#b8cbe0;
+  --text:#16283d;
+  --muted:#52667d;
+  --muted2:#6c8096;
+  --unimed-navy:#003b71;
+  --unimed-navy-dark:#002850;
+  --unimed-blue:#0057a3;
+  --unimed-green:#00995d;
+  --unimed-green-dark:#007a4a;
+  --accent:#003b71;
+  --accent2:#0057a3;
+  --accent-soft:#e8f0fa;
+  --ok:#008751;
+  --warn:#b76e00;
+  --danger:#c92a34;
+  --blue:#0057a3;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(circle at 92% 4%,rgba(0,153,93,.07),transparent 30%),
+             radial-gradient(circle at 15% 12%,rgba(0,59,113,.06),transparent 35%),
+             var(--bg);
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.shell{min-height:100vh;display:grid;grid-template-columns:264px 1fr}
+
+/* Sidebar Institucional Seguros Unimed (#003B71) */
+.sidebar{
+  position:sticky;top:0;height:100vh;padding:24px 18px;
+  background:linear-gradient(180deg,#003b71 0%,#002d57 65%,#002344 100%);
+  border-right:1px solid #002850;
+  display:flex;flex-direction:column;
+  box-shadow:4px 0 24px rgba(0,35,68,.12);
+}
+.brand{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.brand-logo-box{
+  background:#ffffff;
+  border-radius:10px;
+  padding:11px 14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,20,45,.22);
+  border:1px solid rgba(255,255,255,.9);
+}
+.brand-logo-box img{
+  max-height:38px;
+  width:auto;
+  max-width:100%;
+  object-fit:contain;
+  display:block;
+}
+.brand-logo-fallback{
+  display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;
+}
+.brand-logo-fallback .su-top{
+  font-size:10px;font-weight:800;letter-spacing:.14em;color:#003b71;
+}
+.brand-logo-fallback .su-bot{
+  font-size:20px;font-weight:900;color:#00995d;letter-spacing:-.02em;
+}
+.brand-meta{padding:0 4px}
+.brand-title{font-weight:800;font-size:15px;letter-spacing:-.01em;color:#ffffff}
+.brand-subtitle{color:#b8d1ec;font-size:12px;margin-top:2px}
+
+nav{display:grid;gap:6px}
+nav a{
+  position:relative;color:#d6e5f5;text-decoration:none;
+  padding:11px 14px 11px 16px;border-radius:8px;
+  border:1px solid transparent;font-size:14px;font-weight:500;
+  transition:all .16s ease;
+}
+nav a:hover{
+  color:#ffffff;
+  background:rgba(255,255,255,.10);
+}
+nav a.active{
+  color:#ffffff;
+  font-weight:700;
+  background:rgba(255,255,255,.16);
+  border-color:rgba(255,255,255,.22);
+}
+nav a.active:before{
+  content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;
+  border-radius:0 4px 4px 0;
+  background:#00c47a;
+  box-shadow:0 0 10px rgba(0,196,122,.6);
+}
+.side-footer{
+  margin-top:auto;
+  padding:12px 10px 4px;
+  border-top:1px solid rgba(255,255,255,.12);
+  color:#bfd6ee;font-size:12px;display:flex;align-items:center;
+}
+.status-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:#00c47a;box-shadow:0 0 10px rgba(0,196,122,.75);margin-right:8px;flex-shrink:0;
+}
+
+/* Main Workspace */
+main{padding:30px 34px;max-width:1600px;width:100%;margin:0 auto}
+.topbar{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:22px}
+.eyebrow{color:var(--unimed-green);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{margin:6px 0 4px;font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--unimed-navy)}
+.topbar p,.panel-head p{margin:0;color:var(--muted);font-size:13px}
+.toolbar{display:flex;gap:8px;align-items:center}
+
+/* Controls & Buttons (Estilo Institucional Seguros Unimed) */
+select,button,input{
+  border:1px solid var(--line-strong);
+  background:#ffffff;
+  color:var(--text);
+  padding:9px 13px;
+  border-radius:8px;
+  font-size:13px;
+  font-family:inherit;
+  transition:all .15s ease;
+}
+select:focus,input:focus{
+  outline:none;
+  border-color:var(--unimed-navy);
+  box-shadow:0 0 0 3px rgba(0,59,113,.12);
+}
+button{
+  cursor:pointer;font-weight:600;
+  color:var(--unimed-navy);
+  background:#ffffff;
+  border-color:var(--line-strong);
+}
+button:hover{
+  border-color:var(--unimed-navy);
+  background:var(--ice);
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+button.primary,#runScan{
+  background:linear-gradient(135deg,#003b71,#0057a3);
+  border-color:#003b71;
+  color:#ffffff;
+  box-shadow:0 4px 14px rgba(0,59,113,.22);
+}
+button.primary:hover,#runScan:hover{
+  background:linear-gradient(135deg,#002d57,#004785);
+  border-color:#002d57;
+  color:#ffffff;
+}
+input{min-width:190px}
+
+/* KPI Cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.card{
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px;
+  box-shadow:0 3px 12px rgba(0,59,113,.045);
+}
+.card-label{color:var(--muted);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.card-value{font-size:28px;font-weight:800;margin-top:7px;color:var(--unimed-navy)}
+.card-note{color:var(--muted2);font-size:11.5px;margin-top:6px}
+.card.accent{border-top:3px solid var(--unimed-green)}
+.card.accent .card-value{color:var(--unimed-green-dark)}
+.card.warn{border-top:3px solid #e09100}
+.card.warn .card-value{color:var(--warn)}
+.card.danger{border-top:3px solid var(--danger)}
+.card.danger .card-value{color:var(--danger)}
+
+/* Panels & Grids */
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.grid.two{grid-template-columns:1.25fr .75fr}
+.panel{
+  background:#ffffff;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:16px;
+  box-shadow:0 4px 18px rgba(0,59,113,.05);
+}
+.panel-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.panel h2{margin:0 0 4px;font-size:16.5px;font-weight:750;color:var(--unimed-navy)}
+
+/* Tables */
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{
+  color:var(--unimed-navy);
+  background:#f1f6fc;
+  font-size:10.5px;font-weight:750;
+  text-transform:uppercase;letter-spacing:.07em;
+  text-align:left;padding:10px 10px;
+  border-bottom:1px solid var(--line-strong);
+}
+td{padding:11px 10px;border-bottom:1px solid #e6eef7;white-space:nowrap;color:var(--text)}
+tbody tr:hover{background:#f5f9fe}
+
+/* Semantic Badges & States */
+.badge,.state{
+  display:inline-block;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line-strong);
+  background:#f1f6fc;
+  font-size:10.5px;font-weight:650;
+}
+.badge{color:#3c5269}
+.badge.block{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.badge.allow{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.badge.api{color:#004b8d;border-color:#a9c9ec;background:#e8f1fb}
+.badge.model{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+
+.state{text-transform:uppercase}
+.state.reachable{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.state.partial{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+.state.blocked{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.state.failed{color:#52667d;background:#edf2f7}
+.state-good{color:var(--unimed-green-dark);font-weight:700}
+.state-warn{color:var(--warn);font-weight:700}
+
+/* Charts & Progress Bars */
+.bar-row{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;margin:11px 0}
+.bar-label{color:var(--text);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.bar-track{height:9px;background:#e4edf7;border-radius:999px;overflow:hidden;border:1px solid #d0deee}
+.bar-fill{height:100%;background:linear-gradient(90deg,#003b71,#00995d);border-radius:999px}
+.bar-value{color:var(--muted);font-size:11.5px;font-weight:600;text-align:right}
+
+.trend{height:240px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line-strong);padding:15px 4px 0}
+.trend-col{flex:1;min-width:6px;display:flex;align-items:flex-end;height:100%;gap:2px}
+.trend-bar{flex:1;min-height:2px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#0057a3,#003b71);opacity:.95}
+.trend-bar.blocked{background:linear-gradient(180deg,#00b36b,#007a4b);opacity:.85}
+
+/* Status Strips, Findings & Capability Cards (Estilo Blocos Ice-Blue Seguros Unimed) */
+.empty{color:var(--muted);padding:32px 0;text-align:center;font-size:13px}
+.error{padding:12px 14px;color:#9e1c24;background:#fdecec;border:1px solid #f2b6ba;border-radius:8px;margin-bottom:12px;font-size:12.5px}
+.section-status{
+  padding:12px 16px;border:1px solid var(--line);border-radius:9px;
+  background:#ffffff;margin-bottom:16px;color:var(--muted);font-size:12.5px;
+  border-left:4px solid var(--unimed-green);
+  box-shadow:0 2px 8px rgba(0,59,113,.03);
+}
+.finding{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #e6eef7}
+.finding p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.finding.high strong{color:#b4232c}
+
+.intel-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.intel-grid .card{margin:0;background:var(--ice);border-color:#cde0f5;box-shadow:none}
+
+.capability-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.capability{
+  padding:18px;border:1px solid #cde0f5;border-radius:12px;
+  background:var(--ice);
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+.capability:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,59,113,.09);
+}
+.capability h3{margin:0 0 8px;font-size:14.5px;font-weight:750;color:var(--unimed-navy)}
+.capability p{margin:0;color:#3d536b;line-height:1.5;font-size:12.5px}
+
+.score-ring{background:conic-gradient(#003b71 var(--pct),#dce8f5 0)!important}
+.score-ring:after{background:#ffffff!important}
+
+@media(max-width:1050px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{display:none}
+  main{padding:20px}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .grid.two{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .capability-grid,.intel-grid{grid-template-columns:1fr 1fr}
+  .toolbar{flex-wrap:wrap}
+}
+@media(max-width:600px){
+  .cards,.capability-grid,.intel-grid{grid-template-columns:1fr}
+  .topbar{align-items:flex-start;flex-direction:column}
+}

@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguros Unimed — AI Enumerator Relatórios</title><link rel="stylesheet" href="/static/dashboard.css?v=1.5.0">
+<style>
+.score-ring{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#003b71 var(--pct),#dce8f5 0);position:relative;flex-shrink:0}
+.score-ring:after{content:"";position:absolute;width:104px;height:104px;border-radius:50%;background:#ffffff}
+.score-inner{position:relative;z-index:1;text-align:center}
+.score-num{font-size:32px;font-weight:800;color:#003b71}
+.score-band{text-transform:uppercase;font-size:10px;font-weight:700;color:var(--muted)}
+.metric-row{display:flex;gap:16px;align-items:center}
+.assessment-lead{max-width:760px;color:#3d536b;line-height:1.55}
+.change{padding:10px 10px;border-bottom:1px solid #e6eef7;font-size:12.5px}
+.tag-live{color:#008751}
+.tag-next{color:#004b8d}
+.su-modal-backdrop{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,32,66,0.55);backdrop-filter:blur(2px);z-index:9999;align-items:center;justify-content:center}
+.su-modal-card{background:#ffffff;border:1px solid #d5e1ef;box-shadow:0 20px 50px rgba(0,35,68,.24);border-radius:14px;padding:24px}
+.su-modal-label{display:block;font-size:12px;font-weight:600;color:#003b71;margin-bottom:5px}
+.cmd-box{background:#002850;color:#e8f0fa;padding:12px;border-radius:8px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all;line-height:1.5;margin-top:8px}
+input[type="checkbox"]{min-width:auto;width:15px;height:15px;accent-color:#003b71;cursor:pointer}
+</style></head>
+<body><div class="shell"><aside class="sidebar"><div class="brand">
+  <div class="brand-logo-box">
+    <img src="https://midias.segurosunimed.com.br/content/Seguros-Unimed_combox-compinheiro.png" alt="Seguros Unimed" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <div class="brand-logo-fallback" style="display:none;"><span class="su-top">SEGUROS</span><span class="su-bot">Unimed</span></div>
+  </div>
+  <div class="brand-meta">
+    <div class="brand-title">AI Enumerator</div>
+    <div class="brand-subtitle">Exposure Relatórios</div>
+  </div>
+</div>
+<nav>
+<a class="" href="/dashboard">Visão Geral</a>
+<a class="" href="/exposure">Monitoramento (Exposure)</a>
+<a class="active" href="/assessment">Relatório Executivo</a>
+<a class="" href="/intelligence">Catálogo de IAs</a>
+</nav><div class="side-footer"><span class="status-dot"></span>Seguros Unimed · Relatórios</div></aside>
+<main><header class="topbar"><div><div class="eyebrow">SEGUROS UNIMED · EVIDÊNCIA EXECUTIVA</div><h1>AI Egress Exposure Relatórios</h1><p>Relatório executivo, histórico de postura e comparativo multi-segmento de rede.</p></div>
+<div class="toolbar" style="flex-wrap:wrap;"><select id="probe"></select><a id="csv" href="#"><button>Extrair CSV</button></a><a id="pdf" href="#"><button class="primary">Exportar PDF Executivo</button></a><button id="refresh">Atualizar Dados</button></div></header>
+<div class="section-status"><strong>Escopo da Avaliação:</strong> Acessibilidade de saída (DNS / TCP / TLS / HTTP), classificação de risco corporativo, evolução histórica e comparativo entre segmentos de rede (Matriz, VPN, VDI).</div>
+<section class="grid two"><article class="panel"><div class="panel-head"><div><h2>Avaliação Atual (Sonda Selecionada)</h2><p>Índice objetivo baseado na acessibilidade medida no perímetro</p></div></div><div class="metric-row"><div id="score"></div><div><p id="lead" class="assessment-lead"></p><div id="metrics" class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:14px"></div></div></div></article>
+<article class="panel"><div class="panel-head"><div><h2>Interpretação &amp; Governança</h2><p>Como utilizar estas evidências nas decisões de perímetro</p></div></div><p><strong>Evidência Técnica:</strong> resolução DNS, handshake TCP/443, inspeção TLS e resposta HTTP HEAD a partir da localização de rede selecionada.</p><p><strong>Visão Executiva:</strong> o PDF Executivo consolida estes resultados com a Matriz de Risco de Negócio (Homologadas vs. Não Homologadas) e a Trilha de Auditoria no padrão Seguros Unimed.</p><p class="tag-next"><strong>Multi-Segmento:</strong> cadastre sondas remotas abaixo para comprovar se uma IA bloqueada na rede interna permanece aberta na VPN ou em outras unidades.</p></article></section>
+
+<section class="grid two"><article class="panel"><div class="panel-head"><div><h2>Histórico de Exposição</h2><p>Evolução do score de exposição ao longo das sondas</p></div></div><div id="history" class="trend"></div></article><article class="panel"><div class="panel-head"><div><h2>Mudanças Desde a Sonda Anterior</h2><p>Endpoints que passaram a responder ou foram bloqueados</p></div></div><div id="changes"></div></article></section>
+
+<!-- Gestão Visual de Sondas Remotas (Multi-Segmento) -->
+<section class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;align-items:center;">
+        <div>
+            <h2>Gestão de Sondas Remotas (Multi-Segmento de Rede)</h2>
+            <p>Cadastre agentes remotos (<code>scripts/ai_probe.py</code>) para medir a postura de saída em VPN, Escritórios Regionais, VDI ou Cloud</p>
+        </div>
+        <div class="toolbar">
+            <button class="primary" onclick="openProbeModal()">+ Nova Sonda Remota</button>
+        </div>
+    </div>
+    <div class="table-wrap"><table id="probesManageTable"></table></div>
+</section>
+
+<!-- Matriz Comparativa entre Segmentos de Rede -->
+<section class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;align-items:center;">
+        <div>
+            <h2>Matriz Comparativa entre Segmentos de Rede</h2>
+            <p>Comparação lado a lado da postura de bloqueio/acesso de cada destino nas diferentes sondas ativas</p>
+        </div>
+        <div class="toolbar" style="flex-wrap:wrap;">
+            <input id="matrixSearch" placeholder="Filtrar destino / fornecedor..." style="min-width:180px;">
+            <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--unimed-navy);cursor:pointer;padding:6px 10px;background:#e8f0fa;border:1px solid #cde0f5;border-radius:8px;">
+                <input type="checkbox" id="onlyDivergent"> Mostrar apenas divergências entre redes
+            </label>
+        </div>
+    </div>
+    <div id="comparisonSummary" class="table-wrap" style="margin-bottom:14px;"></div>
+    <div class="table-wrap"><table id="comparisonMatrix"></table></div>
+</section>
+
+<section class="panel"><div class="panel-head"><div><h2>Próximos Passos Recomendados</h2><p>Ações derivadas da postura atual</p></div></div><div id="next"></div></section></main></div>
+
+<!-- Modal Cadastro de Sonda Remota -->
+<div id="probeModal" class="su-modal-backdrop">
+    <div class="su-modal-card" style="width:480px;max-width:92vw;">
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="margin:0;font-size:18px;color:#003b71;">Nova Sonda Remota (Multi-Segmento)</h2>
+            <button type="button" onclick="closeProbeModal()" style="background:transparent;border:none;color:#52667d;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div id="probeFormBox" style="display:grid;gap:12px;">
+            <div>
+                <label class="su-modal-label">Identificador da Sonda</label>
+                <input id="probeName" placeholder="ex: Sonda VPN Corporativa" style="width:100%;min-width:auto;">
+            </div>
+            <div>
+                <label class="su-modal-label">Rótulo do Segmento de Rede</label>
+                <input id="probeSegment" placeholder="ex: VPN Engenharia / Escritório SP" style="width:100%;min-width:auto;">
+            </div>
+            <div>
+                <label class="su-modal-label">Descrição (Opcional)</label>
+                <input id="probeDesc" placeholder="ex: Agente executado em estação na VLAN corporativa" style="width:100%;min-width:auto;">
+            </div>
+            <button id="createProbeBtn" class="primary" onclick="submitNewProbe()" style="margin-top:6px;padding:11px;">Gerar Token &amp; Cadastrar Sonda</button>
+        </div>
+        <div id="probeResultBox" style="display:none;">
+            <div class="section-status" style="margin-bottom:10px;border-left-color:#00995d;">
+                <strong>Sonda criada com sucesso!</strong> Copie o comando abaixo agora — por segurança, o token não será exibido novamente.
+            </div>
+            <label class="su-modal-label">Comando de Execução do Agente:</label>
+            <div id="probeCmdText" class="cmd-box"></div>
+            <div style="display:flex;gap:8px;margin-top:14px;">
+                <button class="primary" onclick="copyProbeCmd()" style="flex:1;">Copiar Comando</button>
+                <button onclick="closeProbeModal()">Concluir</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/session.js?v=1.5.0"></script>
+<script src="/static/assessment.js?v=1.5.0"></script></body></html>

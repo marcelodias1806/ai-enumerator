@@ -1,0 +1,248 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seguros Unimed — AI Enumerator Overview</title><link rel="stylesheet" href="/static/dashboard.css?v=1.5.0">
+<style>
+.risk-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.03em;border:1px solid var(--line)}
+.risk-pill.critical{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.risk-pill.high{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+.risk-pill.moderate{color:#004b8d;border-color:#a9c9ec;background:#e8f1fb}
+.risk-pill.low{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.gov-badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:650;border:1px solid var(--line);background:#f1f6fc}
+.gov-badge.approved{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.gov-badge.in_negotiation{color:#004b8d;border-color:#a9c9ec;background:#e8f1fb}
+.gov-badge.unapproved{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.gov-badge.block_pending{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+.gov-badge.blocked{color:#52667d;border-color:#cbd7e6;background:#edf2f7}
+.risk-bar-wrap{display:flex;align-items:center;gap:8px;min-width:125px}
+.risk-bar-bg{flex:1;height:7px;background:#e4edf7;border-radius:999px;border:1px solid #d0deee;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:999px}
+.wrap-cell{white-space:normal!important;max-width:310px;line-height:1.45;color:#3d536b;font-size:12px}
+.mini-tag{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;border:1px solid #cbd7e6;background:#f4f7fb;color:#52667d;margin-right:4px;margin-top:4px}
+.mini-tag.ok{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.warn-banner{display:none;padding:12px 16px;border-radius:9px;background:#fff6e5;border:1px solid #f3d08a;border-left:4px solid #e09100;color:#7a4800;font-size:12.5px;margin-bottom:16px}
+.warn-banner.active{display:block}
+input[type="checkbox"]{min-width:auto;width:15px;height:15px;accent-color:var(--unimed-navy);cursor:pointer}
+.su-modal-backdrop{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,32,66,0.55);backdrop-filter:blur(2px);z-index:9999;align-items:center;justify-content:center}
+.su-modal-card{background:#ffffff;border:1px solid #d5e1ef;box-shadow:0 20px 50px rgba(0,35,68,.24);border-radius:14px;padding:24px}
+.su-modal-label{display:block;font-size:12px;font-weight:600;color:#003b71;margin-bottom:5px}
+.su-modal-box{padding:10px 12px;background:#e8f0fa;border:1px solid #cde0f5;border-radius:8px;font-size:12px;color:#16283d}
+</style>
+</head>
+<body><div class="shell"><aside class="sidebar"><div class="brand">
+  <div class="brand-logo-box">
+    <img src="https://midias.segurosunimed.com.br/content/Seguros-Unimed_combox-compinheiro.png" alt="Seguros Unimed" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <div class="brand-logo-fallback" style="display:none;"><span class="su-top">SEGUROS</span><span class="su-bot">Unimed</span></div>
+  </div>
+  <div class="brand-meta">
+    <div class="brand-title">AI Enumerator</div>
+    <div class="brand-subtitle">GenAI Exposure &amp; Governance</div>
+  </div>
+</div>
+<nav>
+<a class="active" href="/dashboard">Visão Geral</a>
+<a class="" href="/exposure">Monitoramento (Exposure)</a>
+<a class="" href="/assessment">Relatório Executivo</a>
+<a class="" href="/intelligence">Catálogo de IAs</a>
+</nav>
+<div class="side-footer"><span class="status-dot"></span>Seguros Unimed · SecOps Online</div></aside>
+<main><header class="topbar"><div><div class="eyebrow">SEGUROS UNIMED · GOVERNANÇA DE IA</div><h1>Exposição de GenAI &amp; Risco de Negócio</h1><p>Homologação corporativa, risco LGPD, trilha de auditoria e alertas automáticos de perímetro.</p></div><div class="toolbar"><button id="refresh">Refresh</button></div></header>
+<div id="hardeningBanner" class="warn-banner"></div>
+<div id="statusStrip" class="section-status"></div>
+<div class="section-status"><strong>Fontes de Dados:</strong> medições ao vivo na rede · catálogo curado de inteligência · homologação corporativa, DPA &amp; LGPD risk scoring</div>
+<section id="overview" class="cards"></section>
+
+<!-- Shadow AI Business Risk & Homologation Ranking -->
+<section class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;align-items:center;">
+        <div>
+            <h2>Shadow AI Business Risk &amp; Homologation Matrix</h2>
+            <p>Avaliação de risco ao negócio por IA descoberta (Homologação 40% · Vetor de Exfiltração 30% · Exposição de Rede 20% · Privacidade/DPA/LGPD 10%)</p>
+        </div>
+        <div class="toolbar" style="flex-wrap:wrap;">
+            <input id="riskSearch" placeholder="Filtrar IA / owner..." style="min-width:170px;">
+            <select id="riskGovFilter">
+                <option value="">Todos os Status</option>
+                <option value="unapproved">Não Homologadas</option>
+                <option value="in_negotiation">Em Homologação</option>
+                <option value="block_pending">Bloqueio Pendente</option>
+                <option value="approved">Homologadas (Enterprise)</option>
+                <option value="blocked">Bloqueadas</option>
+            </select>
+            <button id="applyBaselineBtn" class="primary" onclick="applyCorporateBaseline()" title="Configura Gemini como Homologada, Claude como Em Homologação e demais como Não Homologada">Aplicar Baseline Corporativo</button>
+            <a href="/api/v1/risk/report.csv"><button type="button">Exportar CSV</button></a>
+        </div>
+    </div>
+    <div id="riskKpis" class="cards" style="margin-bottom:14px;"></div>
+    <div class="table-wrap"><table id="riskRankingTable"></table></div>
+</section>
+
+<section class="grid two"><article class="panel"><div class="panel-head"><div><h2>Exposição por Categoria de Serviço</h2><p>Visibilidade atual de ferramentas não bloqueadas no firewall por função técnica</p></div></div><div id="categories"></div></article><article class="panel"><div class="panel-head"><div><h2>Principais Fornecedores Expostos</h2><p>Ferramentas com caminhos de rede parciais ou totalmente acessíveis</p></div></div><div class="table-wrap"><table id="vendorsTable"></table></div></article></section>
+<section class="grid two"><article class="panel"><div class="panel-head"><div><h2>Principais Descobertas (Live Scan)</h2><p>Análise gerencial automática baseada na última varredura do perímetro</p></div></div><div id="findings"></div></article><article class="panel"><div class="panel-head"><div><h2>Cobertura do Catálogo de IAs</h2><p>Estatísticas da base de domínios e andamento da curadoria de segurança</p></div></div><div id="intel"></div></article></section>
+
+<!-- Alertas Automáticos (Webhooks Teams / Slack / SIEM) -->
+<section class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;align-items:center;">
+        <div>
+            <h2>Alertas Automáticos &amp; Webhooks (Teams / Slack / SIEM)</h2>
+            <p>Notificações automáticas em caso de regressão de firewall ou descoberta de nova IA Não Homologada de alto risco</p>
+        </div>
+        <div class="toolbar" style="flex-wrap:wrap;">
+            <button class="primary" onclick="openWebhookModal()">+ Novo Webhook</button>
+            <button id="testWebhookBtn" onclick="testWebhooks()">Testar Envio</button>
+        </div>
+    </div>
+    <div class="grid two" style="margin-bottom:0;">
+        <div>
+            <h3 style="margin:0 0 10px;font-size:12px;color:var(--unimed-navy);text-transform:uppercase;letter-spacing:.06em;">Canais Configurados</h3>
+            <div class="table-wrap"><table id="webhooksTable"></table></div>
+        </div>
+        <div>
+            <h3 style="margin:0 0 10px;font-size:12px;color:var(--unimed-navy);text-transform:uppercase;letter-spacing:.06em;">Histórico de Alertas Disparados</h3>
+            <div class="table-wrap"><table id="alertEventsTable"></table></div>
+        </div>
+    </div>
+</section>
+
+<!-- Trilha de Auditoria Imutável -->
+<section class="panel">
+    <div class="panel-head" style="flex-wrap:wrap;gap:12px;align-items:center;">
+        <div>
+            <h2>Trilha de Auditoria de Governança (Immutable Audit Trail)</h2>
+            <p>Registro cronológico de alterações de homologação, bloqueios e regras de segurança para conformidade e auditoria</p>
+        </div>
+        <div class="toolbar">
+            <a href="/api/v1/audit/report.csv"><button type="button">Exportar Auditoria CSV</button></a>
+        </div>
+    </div>
+    <div class="table-wrap"><table id="auditLogTable"></table></div>
+</section>
+
+<!-- Painel de Operações (SecOps Hub) (Blocos Ice-Blue estilo Seguros Unimed) -->
+<section class="panel"><div class="panel-head"><div><h2>Painel de Operações (SecOps Hub)</h2><p>Acesso rápido às ferramentas operacionais e integração com Firewall de Borda</p></div></div>
+<div class="capability-grid" style="gap: 16px;">
+    <div class="capability" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+            <h3>Varredura de Descoberta (Recon)</h3>
+            <p>Descubra e ingira subdomínios de novos fornecedores de IA via CT Logs, HackerTarget, OTX e Anubis-DB.</p>
+        </div>
+        <a href="/intelligence" style="display:inline-block; margin-top:14px; padding:9px 12px; text-align:center; background:#003b71; color:#ffffff; border-radius:8px; text-decoration:none; font-size:12.5px; font-weight:650;">Ir para Intelligence →</a>
+    </div>
+
+    <div class="capability" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+            <h3>Sonda de Perímetro (Egress)</h3>
+            <p>Inicie a sonda de rede com detecção de Proxy SSL e portas locais para testar conectividade de saída.</p>
+        </div>
+        <a href="/exposure" style="display:inline-block; margin-top:14px; padding:9px 12px; text-align:center; background:#003b71; color:#ffffff; border-radius:8px; text-decoration:none; font-size:12.5px; font-weight:650;">Executar Scan Agora →</a>
+    </div>
+
+    <div class="capability" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+            <h3>Firewall EDL Feeds</h3>
+            <p>Selecione a lista dinâmica autenticada (suporta Header X-Feed-Token, Bearer ou Query Token).</p>
+            <select id="feedSelector" style="width:100%; margin-top:10px; padding:7px 9px; font-size:12px;">
+                <option value="/feeds/block-all.txt">Carregando feeds...</option>
+            </select>
+        </div>
+        <button id="copyFeedBtn" onclick="copySelectedFeed()" style="margin-top:10px; padding:9px 12px; text-align:center; background:#003b71; color:#ffffff; border-color:#003b71; border-radius:8px; font-size:12.5px; font-weight:650; width:100%;">Copiar URL do Feed</button>
+    </div>
+
+    <div class="capability" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+            <h3 style="color:#008751;">Relatórios Report</h3>
+            <p>Gere o relatório executivo em PDF com o Egress Exposure Score atual e o histórico de mudanças na rede.</p>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px;"><a href="/api/v1/assessment/report.pdf" style="flex:1;padding:9px 10px;text-align:center;background:#00995d;color:#ffffff;border-radius:8px;text-decoration:none;font-size:12px;font-weight:650;">Baixar PDF</a><a href="/assessment" style="padding:9px 10px;text-align:center;background:#ffffff;color:#003b71;border:1px solid #b8cbe0;border-radius:8px;text-decoration:none;font-size:12px;font-weight:650;">Detalhes</a></div>
+    </div>
+</div></section>
+</main></div>
+
+<!-- Modal de Governança Completa de Fornecedor -->
+<div id="govModal" class="su-modal-backdrop">
+    <div class="su-modal-card" style="width:490px;max-width:92vw;">
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <div>
+                <h2 id="govModalTitle" style="margin:0;font-size:18px;color:#003b71;">Governança de Fornecedor</h2>
+                <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Alterações registradas na trilha de auditoria imutável</p>
+            </div>
+            <button type="button" onclick="closeGovModal()" style="background:transparent;border:none;color:#52667d;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <input type="hidden" id="govVendorName">
+        <div style="display:grid;gap:12px;">
+            <div>
+                <label class="su-modal-label">Status de Homologação</label>
+                <select id="govStatus" style="width:100%;">
+                    <option value="approved">Homologada (Enterprise)</option>
+                    <option value="in_negotiation">Em Homologação</option>
+                    <option value="unapproved">Não Homologada</option>
+                    <option value="blocked">Bloqueada no Perímetro</option>
+                </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label class="su-modal-label">Business Owner / Área</label>
+                    <input id="govOwner" placeholder="ex: Arquitetura / TI" style="width:100%;min-width:auto;">
+                </div>
+                <div>
+                    <label class="su-modal-label">Prazo de Revisão</label>
+                    <input id="govDeadline" type="date" style="width:100%;min-width:auto;">
+                </div>
+            </div>
+            <div class="su-modal-box" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="govDpa"> Contrato / DPA LGPD Assinado
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                    <input type="checkbox" id="govZeroRet"> Zero Data Retention (Sem Treino)
+                </label>
+            </div>
+            <div>
+                <label class="su-modal-label">Risco Intrínseco de Privacidade (0 a 10 pts)</label>
+                <input id="govPrivPts" type="number" min="0" max="10" value="7" style="width:100%;min-width:auto;">
+            </div>
+            <div>
+                <label class="su-modal-label">Avaliação LGPD / Observações de Privacidade</label>
+                <input id="govPrivNotes" placeholder="Parecer jurídico/privacidade sobre o provedor" style="width:100%;min-width:auto;">
+            </div>
+            <div>
+                <label class="su-modal-label">Justificativa da Alteração (Audit Trail)</label>
+                <input id="govNote" placeholder="Motivo da decisão para registro de auditoria" style="width:100%;min-width:auto;">
+            </div>
+            <button id="saveGovBtn" class="primary" onclick="saveVendorGov()" style="margin-top:6px;padding:11px;">Salvar Governança &amp; Registrar Auditoria</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Cadastro de Webhook -->
+<div id="webhookModal" class="su-modal-backdrop">
+    <div class="su-modal-card" style="width:450px;max-width:92vw;">
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <h2 style="margin:0;font-size:18px;color:#003b71;">Novo Canal de Alerta (Webhook)</h2>
+            <button type="button" onclick="closeWebhookModal()" style="background:transparent;border:none;color:#52667d;font-size:18px;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:grid;gap:12px;">
+            <div>
+                <label class="su-modal-label">Nome do Canal</label>
+                <input id="whName" placeholder="ex: Canal SecOps Teams" style="width:100%;min-width:auto;">
+            </div>
+            <div>
+                <label class="su-modal-label">Formato do Payload</label>
+                <select id="whType" style="width:100%;">
+                    <option value="teams">Microsoft Teams (MessageCard)</option>
+                    <option value="slack">Slack Webhook</option>
+                    <option value="generic">JSON Genérico (SIEM / n8n / PowerAutomate)</option>
+                </select>
+            </div>
+            <div>
+                <label class="su-modal-label">URL do Webhook</label>
+                <input id="whUrl" placeholder="https://..." style="width:100%;min-width:auto;">
+            </div>
+            <div class="su-modal-box" style="display:grid;gap:8px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="whEvReg" checked> Regressão de Firewall (bloqueado voltou a responder)</label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="whEvShadow" checked> Nova IA Não Homologada de Risco Alto/Crítico</label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="whEvBlock" checked> Bloqueio Aprovado ainda acessível no perímetro</label>
+            </div>
+            <button class="primary" onclick="saveWebhook()" style="margin-top:6px;padding:11px;">Cadastrar Webhook</button>
+        </div>
+    </div>
+</div>
+
+<script src="/static/dashboard.js?v=1.5.0"></script><script src="/static/session.js?v=1.5.0"></script></body></html>

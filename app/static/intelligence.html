@@ -1,0 +1,98 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Seguros Unimed — AI Enumerator Intelligence</title><link rel="stylesheet" href="/static/dashboard.css?v=1.5.0">
+<style>
+.bulk-bar{display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;margin-bottom:14px;background:#e8f0fa;border:1px solid #a9c9ec;border-left:4px solid #003b71;border-radius:10px;box-shadow:0 4px 14px rgba(0,59,113,.08)}
+.bulk-bar.active{display:flex;flex-wrap:wrap}
+.bulk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn-danger{background:#fdecec;border-color:#f2b6ba;color:#b4232c}
+.btn-danger:hover{background:#fbd8da;border-color:#c92a34}
+.btn-warn{background:#fff6e5;border-color:#f3d08a;color:#9a5b00}
+.btn-warn:hover{background:#ffedcc;border-color:#d48806}
+.btn-ok{background:#e6f7f0;border-color:#9adbc1;color:#007a4b}
+.btn-ok:hover{background:#d1f0e3;border-color:#00995d}
+.btn-blue{background:#e8f1fb;border-color:#a9c9ec;color:#004b8d}
+.btn-blue:hover{background:#d6e6f8;border-color:#0057a3}
+input[type="checkbox"]{min-width:auto;width:16px;height:16px;accent-color:#003b71;cursor:pointer}
+.risk-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--line)}
+.risk-pill.critical{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.risk-pill.high{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+.risk-pill.moderate{color:#004b8d;border-color:#a9c9ec;background:#e8f1fb}
+.risk-pill.low{color:#007a4b;border-color:#9adbc1;background:#e6f7f0}
+.role-tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10.5px;font-weight:650;border:1px solid var(--line)}
+.role-tag.api_inference{color:#b4232c;border-color:#f2b6ba;background:#fdecec}
+.role-tag.app_workspace{color:#004b8d;border-color:#a9c9ec;background:#e8f1fb}
+.role-tag.auth_billing{color:#9a5b00;border-color:#f3d08a;background:#fff6e5}
+.role-tag.info_support{color:#52667d;border-color:#cbd7e6;background:#edf2f7}
+</style>
+</head><body><div class="shell"><aside class="sidebar"><div class="brand">
+  <div class="brand-logo-box">
+    <img src="https://midias.segurosunimed.com.br/content/Seguros-Unimed_combox-compinheiro.png" alt="Seguros Unimed" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+    <div class="brand-logo-fallback" style="display:none;"><span class="su-top">SEGUROS</span><span class="su-bot">Unimed</span></div>
+  </div>
+  <div class="brand-meta">
+    <div class="brand-title">AI Enumerator</div>
+    <div class="brand-subtitle">Intelligence Catalog</div>
+  </div>
+</div>
+<nav>
+<a class="" href="/dashboard">Visão Geral</a>
+<a class="" href="/exposure">Monitoramento (Exposure)</a>
+<a class="" href="/assessment">Relatório Executivo</a>
+<a class="active" href="/intelligence">Catálogo de IAs</a>
+</nav>
+<div class="side-footer"><span class="status-dot"></span>Seguros Unimed · Catálogo Online</div></aside><main><header class="topbar"><div><div class="eyebrow">SEGUROS UNIMED · CATÁLOGO DE INTELIGÊNCIA</div><h1>Catálogo de IAs &amp; Risco de Negócio</h1><p>Atribuição por fornecedor, classificação automática de subdomínios e risco de negócio.</p></div><div class="toolbar" style="flex-wrap:wrap;"><span id="assetCountBadge" class="badge" style="align-self:center;padding:7px 11px;">0 assets</span><input id="search" placeholder="Buscar domínio / fornecedor..."><select id="roleFilter"><option value="">Todos os Vetores</option><option value="api_inference">API / Inferência (Alto Risco)</option><option value="app_workspace">App / Workspace (Alto Risco)</option><option value="auth_billing">Auth / Conta (Moderado)</option><option value="info_support">Informativo / Docs (Baixo Risco)</option></select><select id="govFilter"><option value="">Qualquer Homologação</option><option value="unapproved">Não Homologada</option><option value="in_negotiation">Em Homologação</option><option value="block_pending">Bloqueio Pendente</option><option value="approved">Homologada</option><option value="blocked">Bloqueada</option></select><select id="action"><option value="">Qualquer Política</option><option value="review">Review</option><option value="monitor">Monitor</option><option value="allow">Allow</option><option value="block">Block</option><option value="ignore">Ignore</option></select><button type="button" onclick="selectNoiseAssets()" title="Seleciona todos os subdomínios visíveis classificados como Informativo/Docs para decisão em lote">Selecionar Docs/Status</button><button id="addReconBtn" class="primary" onclick="openReconModal()">+ Adicionar Nova IA (Recon)</button><button id="refresh">Atualizar</button></div></header>
+<div class="section-status"><strong>Classificação Inteligente:</strong> Subdomínios de <strong>API/Inferência</strong> e <strong>App/Workspace</strong> recebem peso máximo de exfiltração; páginas de <strong>Informativo/Docs</strong> (<code>docs.*</code>, <code>status.*</code>, <code>help.*</code>) têm peso reduzido para evitar ruído no risco.</div>
+<div id="bulkBar" class="bulk-bar">
+    <div><strong id="bulkCount" style="color:#003b71;">0 selecionados</strong> <span style="color:var(--muted);font-size:12px;margin-left:6px;">Aplicar decisão em lote:</span></div>
+    <div class="bulk-actions">
+        <button class="btn-ok" onclick="bulkDecide('allow', true, '[GOV:HOMOLOGADA]')">Homologar (Enterprise)</button>
+        <button class="btn-blue" onclick="bulkDecide('monitor', false, '[GOV:EM_HOMOLOGACAO]')">Em Homologação</button>
+        <button class="btn-danger" onclick="bulkDecide('block', false, '[GOV:BLOQUEADA]')">Block Selected</button>
+        <button class="btn-warn" onclick="bulkDecide('review', false, '[GOV:NAO_HOMOLOGADA]')">Marcar Não Homologada</button>
+        <button onclick="bulkDecide('ignore', false, null)">Ignore</button>
+        <button onclick="clearSelection()">Limpar</button>
+    </div>
+</div>
+<section class="panel"><div class="table-wrap"><table id="catalog"></table></div></section><section id="detail" class="panel" style="display:none"></section></main></div>
+<div id="reconModal" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,32,66,0.55);backdrop-filter:blur(2px);z-index:9999;align-items:center;justify-content:center;">
+    <div style="width:440px;max-width:92vw;background:#ffffff;border:1px solid #d5e1ef;box-shadow:0 20px 50px rgba(0,35,68,.24);border-radius:14px;padding:24px;">
+        <div class="panel-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0;font-size:18px;color:#003b71;">Adicionar Nova IA (Recon)</h2>
+            <button type="button" onclick="closeReconModal()" style="background:transparent;border:none;color:#52667d;font-size:18px;cursor:pointer;padding:4px 8px;">✕</button>
+        </div>
+        <div style="display:grid;gap:14px;">
+            <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#003b71;margin-bottom:5px;">Alvo (Domínio Raiz)</label>
+                <input id="reconDomain" placeholder="ex: adapta.org" style="width:100%;" required>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#003b71;margin-bottom:5px;">Nome do Fornecedor / Ferramenta</label>
+                <input id="reconVendor" placeholder="ex: Adapta" style="width:100%;" required>
+            </div>
+            <div>
+                <label style="display:block;font-size:12px;font-weight:600;color:#003b71;margin-bottom:5px;">Função Operacional Padrão (Ajustado automaticamente conforme nome do domínio)</label>
+                <select id="reconCategory" style="width:100%;">
+                    <option value="genai_web">Chat / Aplicação Web</option>
+                    <option value="ai_api">Integração via API</option>
+                    <option value="ai_coding">Assistente de Código (IDE)</option>
+                    <option value="model_registry">Repositório de Modelos</option>
+                    <option value="model_cdn">CDN de Modelos / Pesos</option>
+                    <option value="llm_runtime">Motor de Execução Local (Ollama, etc)</option>
+                    <option value="enterprise_approved">Homologada Corporativa</option>
+                </select>
+            </div>
+            
+            <div id="reconProgressContainer" style="display:none; margin-top: 8px; margin-bottom: 8px; padding: 12px; background: #e8f0fa; border: 1px solid #cde0f5; border-radius: 8px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; color:#16283d; font-weight:600;">
+                    <span id="reconProgressText">Iniciando varredura...</span>
+                    <span id="reconProgressPct" style="color:#003b71;font-weight:750;">0%</span>
+                </div>
+                <div style="width:100%; background:#ffffff; border-radius:999px; height:9px; border:1px solid #b8cbe0; overflow:hidden;">
+                    <div id="reconProgressBar" style="width:0%; height:100%; background:linear-gradient(90deg, #003b71, #00995d); transition: width 0.4s ease;"></div>
+                </div>
+            </div>
+            <button id="submitRecon" class="primary" onclick="submitRecon()" style="margin-top:6px;padding:12px;">Iniciar Varredura Passiva</button>
+        </div>
+    </div>
+</div>
+<script src="/static/session.js?v=1.5.0"></script>
+<script src="/static/intelligence.js?v=1.5.0"></script></body></html>
