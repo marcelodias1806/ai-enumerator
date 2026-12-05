@@ -8,6 +8,13 @@ logger = logging.getLogger("ai_enumerator.recon")
 
 DOMAIN_VALID_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
 
+# Lista de sufixos públicos (eSLDs/TLDs) que jamais devem ser enumerados como domínio raiz
+PUBLIC_SUFFIX_BLOCKLIST = {
+    "com", "net", "org", "io", "ai", "app", "dev", "co", "cloud", "tech", "me", "xyz",
+    "com.br", "net.br", "org.br", "gov.br", "edu.br", "mil.br", "jus.br", "leg.br",
+    "co.uk", "org.uk", "com.au", "com.ar", "com.mx", "co.jp", "com.cn",
+}
+
 
 def clean_domain(raw: str) -> str:
     """Higieniza o domínio raiz preservando letras iniciais (h, t, p, s)."""
@@ -20,8 +27,27 @@ def clean_domain(raw: str) -> str:
     return d
 
 
+def validate_root_domain(domain: str) -> None:
+    """Bloqueia TLDs/sufixos públicos para evitar enumeração em massa de domínios não relacionados."""
+    if not domain or not DOMAIN_VALID_RE.match(domain):
+        raise ValueError(f"Domínio inválido: '{domain}'. Informe um domínio completo (ex: exemplo.com.br).")
+    parts = domain.split(".")
+    if domain in PUBLIC_SUFFIX_BLOCKLIST or len(parts) < 2:
+        raise ValueError(
+            f"O alvo '{domain}' é um domínio de topo/sufixo público. "
+            "Informe o domínio específico do fornecedor (ex: ferramenta.com.br)."
+        )
+    if len(parts) == 2 and parts[1] == "br":
+        raise ValueError(
+            f"O alvo '{domain}' é uma categoria de registro .br. "
+            "Informe o domínio completo da IA (ex: ferramenta.com.br)."
+        )
+
+
 def is_valid_subdomain(candidate: str, root_domain: str) -> bool:
     if not candidate or len(candidate) > 253:
+        return False
+    if root_domain in PUBLIC_SUFFIX_BLOCKLIST:
         return False
     if not (candidate == root_domain or candidate.endswith(f".{root_domain}")):
         return False
@@ -123,8 +149,7 @@ async def _resolve_one(sem: asyncio.Semaphore, host: str) -> tuple[str, bool]:
 
 async def _discover_async(target_domain: str, filter_live: bool = True) -> dict[str, list[str]]:
     domain = clean_domain(target_domain)
-    if not domain:
-        return {}
+    validate_root_domain(domain)
 
     sources_map: dict[str, set[str]] = {domain: {"root_target"}}
     headers = {"User-Agent": "Mozilla/5.0 (compatible; AI-Enumerator/1.1)"}

@@ -4,7 +4,7 @@ let all=[];
 let selectedIds=new Set();
 
 async function api(path,opts={}){
-    const r=await fetch(path,opts);
+    const r=await fetch(path,{cache:'no-store',...opts});
     if(r.status===401){location.href='/login';throw new Error('login')}
     if(!r.ok)throw new Error(await r.text());
     return r.json();
@@ -179,7 +179,16 @@ async function decide(id,action,govPrefix=null){
     await detail(id);
 }
 
-$('#refresh').onclick=load;$('#action').onchange=load;if($('#govFilter'))$('#govFilter').onchange=render;if($('#roleFilter'))$('#roleFilter').onchange=render;$('#search').oninput=render;load();
+$('#refresh').onclick=async()=>{
+    const btn=$('#refresh');
+    btn.disabled=true;btn.textContent='Atualizando...';
+    try{
+        await load();
+        btn.textContent='Atualizado!';
+        setTimeout(()=>{btn.textContent='Atualizar';},900);
+    }catch(e){alert(e.message);btn.textContent='Atualizar';}
+    finally{btn.disabled=false;}
+};$('#action').onchange=load;if($('#govFilter'))$('#govFilter').onchange=render;if($('#roleFilter'))$('#roleFilter').onchange=render;$('#search').oninput=render;load();
 
 window.openReconModal = function() {
     const m = document.getElementById('reconModal');

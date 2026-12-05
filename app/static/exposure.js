@@ -3,8 +3,8 @@ const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const fmt=n=>new Intl.NumberFormat('pt-BR').format(n||0);
 let allResults=[];
 
-async function api(path,opts){
-    const r=await fetch(path,opts);
+async function api(path,opts={}){
+    const r=await fetch(path,{cache:'no-store',...opts});
     if(r.status===401){location.href='/login';throw new Error('login')}
     if(!r.ok)throw new Error(`${r.status} ${await r.text()}`);
     return r.json();
@@ -78,7 +78,16 @@ $('#runScan').onclick=async()=>{
     const b=$('#runScan');b.disabled=true;b.textContent='Scanning...';
     try{await api('/api/v1/exposure/scan/server',{method:'POST'});await load()}catch(e){alert(e.message)}finally{b.disabled=false;b.textContent='Run Server Scan'}
 };
-$('#refresh').onclick=load;$('#search').oninput=renderTable;$('#status').onchange=renderTable;$('#category').onchange=renderTable;
+$('#refresh').onclick=async()=>{
+    const btn=$('#refresh');
+    btn.disabled=true;btn.textContent='Atualizando...';
+    try{
+        await load();
+        btn.textContent='Atualizado!';
+        setTimeout(()=>{btn.textContent='Atualizar';},900);
+    }catch(e){alert(e.message);btn.textContent='Atualizar';}
+    finally{btn.disabled=false;}
+};$('#search').oninput=renderTable;$('#status').onchange=renderTable;$('#category').onchange=renderTable;
 $('#simulate').onclick=async()=>{
     const data=await api('/api/v1/exposure/policy-simulation',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category_actions:{model_registry:'block',model_cdn:'block',llm_runtime:'block',ai_api:'monitor',genai_web:'monitor',ai_coding:'monitor',enterprise_approved:'allow'}})});
     $('#policy').innerHTML=`<div class="cards"><div class="card danger"><div class="card-label">Would Block</div><div class="card-value">${fmt(data.summary.block)}</div></div><div class="card warn"><div class="card-label">Would Monitor</div><div class="card-value">${fmt(data.summary.monitor)}</div></div><div class="card accent"><div class="card-label">Would Allow</div><div class="card-value">${fmt(data.summary.allow)}</div></div></div>`;

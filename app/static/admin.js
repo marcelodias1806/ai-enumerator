@@ -2,8 +2,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
 const fmt=n=>new Intl.NumberFormat("pt-BR").format(n||0);
 
-async function api(path,opts){
-    const r=await fetch(path,opts);
+async function api(path,opts={}){
+    const r=await fetch(path,{cache:'no-store',...opts});
     if(r.status===401){location.href='/login';throw new Error('login')}
     if(r.status===403){alert('Acesso restrito a administradores.');location.href='/dashboard';throw new Error('forbidden')}
     if(!r.ok)throw new Error(await r.text());
@@ -158,5 +158,14 @@ window.addEventListener('click',function(e){
     if(e.target===$('#userModal')) window.closeUserModal();
 });
 
-$('#refresh').onclick=loadUsers;
+$('#refresh').onclick=async()=>{
+    const btn=$('#refresh');
+    btn.disabled=true;btn.textContent='Atualizando...';
+    try{
+        await loadUsers();
+        btn.textContent='Atualizado!';
+        setTimeout(()=>{btn.textContent='Atualizar';},900);
+    }catch(e){alert(e.message);btn.textContent='Atualizar';}
+    finally{btn.disabled=false;}
+};
 loadUsers().catch(e=>console.error(e));

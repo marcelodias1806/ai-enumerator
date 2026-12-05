@@ -3,7 +3,7 @@ const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const fmt=n=>new Intl.NumberFormat('pt-BR').format(n||0);
 let riskData={summary:{},vendors:[]};
 
-async function api(p,opts){const r=await fetch(p,opts);if(r.status===401){location.href='/login';throw new Error('login')}if(!r.ok)throw new Error(`${r.status} ${r.statusText}`);return r.json()}
+async function api(p,opts={}){const r=await fetch(p,{cache:'no-store',...opts});if(r.status===401){location.href='/login';throw new Error('login')}if(!r.ok)throw new Error(`${r.status} ${r.statusText}`);return r.json()}
 function card(l,v,n='',c=''){return `<div class="card ${c}"><div class="card-label">${esc(l)}</div><div class="card-value">${esc(v)}</div><div class="card-note">${esc(n)}</div></div>`}
 function bars(el,rows){const e=$(el);if(!rows||!rows.length){e.innerHTML='<div class="empty">No scan data yet.</div>';return}const max=Math.max(...rows.map(x=>x.total||0),1);e.innerHTML=rows.map(x=>{const exposed=x.exposed||0;return `<div class="bar-row"><div class="bar-label">${esc(x.category)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(1,exposed/max*100)}%"></div></div><div class="bar-value">${exposed}/${x.total}</div></div>`}).join('')}
 function table(rows){$('#vendorsTable').innerHTML='<thead><tr><th>Vendor</th><th>Reachable</th><th>Partial</th><th>Total</th><th>Exposure</th></tr></thead><tbody>'+rows.map(r=>{const exp=r.reachable+r.partial;const pct=r.total?Math.round(exp/r.total*100):0;return `<tr><td><strong>${esc(r.vendor)}</strong></td><td>${r.reachable}</td><td>${r.partial}</td><td>${r.total}</td><td><span class="badge ${pct>=75?'allow':pct>=30?'model':''}">${pct}%</span></td></tr>`}).join('')+'</tbody>'}
@@ -339,7 +339,15 @@ window.addEventListener('click',function(e){
     if(e.target===$('#webhookModal')) window.closeWebhookModal();
 });
 
-$('#refresh').onclick=()=>{load();loadRisk();loadAlerts();loadAuditLogs();};
+$('#refresh').onclick=async()=>{
+    const btn=$('#refresh');
+    btn.disabled=true;btn.textContent='Atualizando...';
+    try{
+        await Promise.all([load(),loadRisk(),loadAlerts(),loadAuditLogs(),loadFeeds()]);
+        btn.textContent='Atualizado!';
+        setTimeout(()=>{btn.textContent='Atualizar';},900);
+    }finally{btn.disabled=false;}
+};
 if($('#riskSearch')) $('#riskSearch').oninput=renderRiskTable;
 if($('#riskGovFilter')) $('#riskGovFilter').onchange=renderRiskTable;
 load();loadRisk();loadAlerts();loadAuditLogs();loadFeeds();

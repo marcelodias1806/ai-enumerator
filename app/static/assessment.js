@@ -3,8 +3,8 @@ const esc=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">"
 const fmt=n=>new Intl.NumberFormat("pt-BR").format(n||0);
 let comparisonCache={probes:[],matrix:[]};
 
-async function api(path,opts){
-    const r=await fetch(path,opts);
+async function api(path,opts={}){
+    const r=await fetch(path,{cache:'no-store',...opts});
     if(r.status===401){location.href='/login';throw new Error('login')}
     if(!r.ok)throw new Error(`${r.status} ${await r.text()}`);
     return r.json();
@@ -198,6 +198,15 @@ window.addEventListener('click',function(e){
 
 (async()=>{const p=await loadProbes();if(p.length)await load();else $('#lead').textContent='Nenhuma sonda com medições ainda.'})().catch(e=>alert(e.message));
 $('#probe').addEventListener('change',load);
-$('#refresh').addEventListener('click',async()=>{await loadProbes();await load();});
+$('#refresh').addEventListener('click',async()=>{
+    const btn=$('#refresh');
+    btn.disabled=true;btn.textContent='Atualizando...';
+    try{
+        await loadProbes();await load();
+        btn.textContent='Atualizado!';
+        setTimeout(()=>{btn.textContent='Atualizar Dados';},900);
+    }catch(e){alert(e.message);btn.textContent='Atualizar Dados';}
+    finally{btn.disabled=false;}
+});
 if($('#matrixSearch')) $('#matrixSearch').addEventListener('input',renderMatrixRows);
 if($('#onlyDivergent')) $('#onlyDivergent').addEventListener('change',renderMatrixRows);
